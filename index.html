@@ -44,7 +44,7 @@ main{display:flex;flex-direction:column;min-width:0}.topbar{height:68px;border-b
   </div>
 </aside>
 <main>
-  <header class="topbar"><div class="model">✦ &nbsp; Gigio's Assistant <span>● ONLINE · DEMO</span></div><div class="top-actions"><select id="languageMode" class="language-select" aria-label="Idioma das respostas"><option value="pt">Português</option><option value="em">Emanolico</option></select><button class="plans-top-button" id="topPlansNav" type="button">Planos</button><span class="pill">Plano Free</span><span class="pill pro">✧ Fitness</span></div></header>
+  <header class="topbar"><div class="model">✦ &nbsp; Gigio's Assistant <span>● ONLINE · GROQ</span></div><div class="top-actions"><select id="languageMode" class="language-select" aria-label="Idioma das respostas"><option value="pt">Português</option><option value="em">Emanolico</option></select><button class="plans-top-button" id="topPlansNav" type="button">Planos</button><span class="pill">Plano Free</span><span class="pill pro">✧ Fitness</span></div></header>
   <section class="content">
     <div class="welcome" id="welcome">
       <div class="orb" aria-label="Galáxia">✧</div>
@@ -67,8 +67,8 @@ main{display:flex;flex-direction:column;min-width:0}.topbar{height:68px;border-b
       <p style="font-size:10px;margin-top:18px">Preço mensal do plano Fitness: R$ 2,99. Esta é uma prévia visual; pagamentos e assinaturas ainda não estão habilitados. Estimativas nutricionais podem variar conforme porção, preparo e ingredientes; não são medidas exatas.</p>
     </div>
     <div class="composer-wrap" id="composerWrap">
-      <div class="composer"><textarea id="prompt" rows="1" placeholder="Pergunte qualquer coisa à Gigio's AI..."></textarea><div class="composer-foot"><span class="hint">↵ Enviar mensagem · Demonstração visual</span><button class="send" id="send" aria-label="Enviar">↑</button></div></div>
-      <div class="disclaimer">Prévia demonstrativa: respostas e recursos ainda não estão conectados a uma IA real.</div>
+      <div class="composer"><textarea id="prompt" rows="1" placeholder="Pergunte qualquer coisa à Gigio's AI..."></textarea><div class="composer-foot"><span class="hint">↵ Enviar mensagem · IA conectada</span><button class="send" id="send" aria-label="Enviar">↑</button></div></div>
+      <div class="disclaimer">A Gigio’s AI pode cometer erros. Confira informações importantes.</div>
     </div>
   </section>
 </main>
@@ -117,11 +117,19 @@ function answerFor(q){
  if(s.includes('código')||s.includes('programa')||s.includes('html'))return 'Posso ajudar com programação, explicar erros e criar exemplos de código. Na versão real, a Gigio’s AI poderá trabalhar com diferentes linguagens e ajudar a revisar projetos. Esta resposta é apenas uma simulação da interface.';
  return 'Boa pergunta! A Gigio’s AI foi pensada para conversar, explicar assuntos, ajudar a estudar, criar textos e apoiar projetos. Esta é uma prévia interativa do site; as respostas aqui são simuladas. Para ter inteligência real, vamos conectar um modelo de IA por API no próximo passo.';
 }
-function send(){
+async function send(){
  const input=$('prompt'),q=input.value.trim();if(!q)return;
  if(!started){started=true;switchView('chat')}
  addMessage(q,'user');input.value='';
- setTimeout(()=>{const answer=answerFor(q);addMessage($('languageMode').value==='em'?toEmanolico(answer):answer,'ai');$('chat').scrollTop=$('chat').scrollHeight},450);
+ $('send').disabled=true;
+ try{
+  const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,language:$('languageMode').value})});
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||'Não foi possível obter uma resposta.');
+  addMessage(data.reply||'Não recebi uma resposta. Tente novamente.','ai');
+ }catch(error){
+  addMessage('Não consegui conectar à IA agora. Confira se a API está configurada na Vercel e tente novamente. ('+error.message+')','ai');
+ }finally{$('send').disabled=false;$('chat').scrollTop=$('chat').scrollHeight}
 }
 $('send').addEventListener('click',send);
 $('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
