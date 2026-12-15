@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gigio's AI — Inteligência em órbita</title>
+<style>
+:root{--bg:#080d19;--panel:#101827;--panel2:#151f31;--line:#26334a;--text:#f4f6ff;--muted:#aab5ca;--purple:#8b9cff;--pink:#c5a2ff;--green:#76dfc0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 72% -12%,#263c70 0,transparent 42%),radial-gradient(ellipse at 8% 80%,#171d39 0,transparent 38%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;position:relative;isolation:isolate}
+/* Novo fundo galáctico: estrelas e nebulosas em camadas, sem alterar o layout. */
+body:before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,rgba(100,72,190,.18),transparent 34%),radial-gradient(ellipse at 78% 25%,rgba(32,116,210,.17),transparent 32%),radial-gradient(ellipse at 18% 72%,rgba(133,55,190,.15),transparent 30%),radial-gradient(2px 2px at 12% 18%,#fff9 50%,transparent 65%),radial-gradient(1px 1px at 28% 74%,#fff 50%,transparent 65%),radial-gradient(1.5px 1.5px at 63% 13%,#d8d9ff 50%,transparent 65%),radial-gradient(2px 2px at 84% 66%,#fff9 50%,transparent 65%),radial-gradient(1px 1px at 91% 31%,#fff 50%,transparent 65%),radial-gradient(1px 1px at 43% 89%,#d8d9ff 50%,transparent 65%);background-size:auto,auto,auto,240px 220px,310px 290px,370px 330px,280px 260px,340px 300px,260px 250px;opacity:.9}
+
+button,input{font:inherit}.app{min-height:100vh;display:grid;grid-template-columns:260px 1fr}
+.sidebar{background:rgba(12,12,20,.92);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:22px}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 7px}.logo{height:40px;width:40px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#fff 0 5%,#d9dcff 7% 10%,transparent 12%),radial-gradient(ellipse at 40% 35%,#85caff 0 12%,transparent 38%),radial-gradient(ellipse at 65% 65%,#d49aff 0 14%,transparent 42%),linear-gradient(145deg,#101d46,#6848a8 58%,#172443);display:grid;place-items:center;position:relative;box-shadow:0 5px 24px #7185ff66;overflow:hidden}.logo:before{content:'';position:absolute;width:27px;height:10px;border:1.5px solid #e3d9ff;border-radius:50%;transform:rotate(-32deg)}.logo:after{content:'✦';position:absolute;color:#fff;font-size:9px;right:5px;top:4px}.brand strong{font-size:17px;letter-spacing:-.5px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.8px;margin-top:2px}
+.newchat{border:1px solid #394969;background:#172238;color:white;border-radius:12px;padding:12px;text-align:left;cursor:pointer}.newchat:hover,.nav button:hover{background:#211b34}
+.section-label{color:#77738e;font-size:10px;font-weight:700;letter-spacing:1.5px;padding:0 9px;margin-bottom:-12px}.nav{display:grid;gap:6px}.nav button{border:0;background:transparent;color:#c9c4dc;text-align:left;padding:11px;border-radius:10px;cursor:pointer}.nav button.active{background:#211b34;color:white}.side-bottom{margin-top:auto;display:grid;gap:12px}.upgrade{border:1px solid #394b70;background:linear-gradient(145deg,#1b2944,#121a2b);border-radius:14px;padding:15px}.upgrade b{font-size:13px}.upgrade p{font-size:11px;color:var(--muted);line-height:1.5}.upgrade button{width:100%;border:0;border-radius:9px;padding:10px;color:white;background:linear-gradient(90deg,#8d65ef,#bd79ef);font-weight:700;cursor:pointer}.profile{display:flex;align-items:center;gap:10px;padding:8px}.avatar{width:32px;height:32px;border-radius:50%;background:#30284b;display:grid;place-items:center;font-size:12px}.profile small{display:block;color:var(--muted);font-size:11px}
+main{display:flex;flex-direction:column;min-width:0}.topbar{height:68px;border-bottom:1px solid #222131;display:flex;align-items:center;justify-content:space-between;padding:0 34px}.model{color:#d9d3ed;font-size:13px}.model span{color:var(--green);font-size:10px;margin-left:7px}.top-actions{display:flex;gap:9px}.pill{border:1px solid var(--line);background:#141320;color:#d9d3ed;padding:8px 12px;border-radius:20px;font-size:11px}.plans-top-button{border:1px solid #8b72c4;background:#211a34;color:#f0e8ff;padding:8px 12px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}.plans-top-button:hover{background:#30234f}.pill.pro{border-color:#694ba6;color:#d9baff}.language-select{border:1px solid #51466e;background:#171525;color:#eee8ff;border-radius:10px;padding:7px 9px;font:inherit;font-size:11px;max-width:125px}
+.content{width:min(900px,calc(100% - 44px));margin:0 auto;flex:1;display:flex;flex-direction:column;padding:42px 0 26px}.welcome{text-align:center;margin:auto auto 28px}.orb{width:82px;height:82px;border-radius:50%;margin:0 auto 20px;position:relative;isolation:isolate;background:radial-gradient(circle at 50% 48%,#fff 0 2%,#d9d6ff 3% 5%,transparent 7%),radial-gradient(ellipse at 35% 35%,#a9d7ff 0 8%,transparent 31%),radial-gradient(ellipse at 68% 62%,#e3a4ff 0 10%,transparent 36%),radial-gradient(circle at 50% 50%,#34256e 0,#171b48 48%,#090d22 72%);display:grid;place-items:center;font-size:28px;color:#fff;box-shadow:0 0 28px #7558ff88,0 0 75px #8858ff55,0 0 120px #3679d833;overflow:visible}
+.orb:before{content:'';position:absolute;inset:-9px;border:1px solid #a99aff88;border-radius:50%;transform:rotate(-24deg) scaleY(.38);box-shadow:0 0 16px #8d76ff66}
+.orb:after{content:'';position:absolute;inset:8px;border-radius:50%;background:conic-gradient(from 25deg,transparent 0 22%,#b5a5ff88 28%,transparent 38% 55%,#69caff66 64%,transparent 76%);filter:blur(5px);z-index:-1;animation:galaxyTurn 18s linear infinite}
+@keyframes galaxyTurn{to{transform:rotate(360deg)}}.welcome h1{font-size:clamp(27px,4vw,40px);letter-spacing:-1.5px;margin:0 0 10px}.gradient{background:linear-gradient(90deg,#b49aff,#e0a4ff);-webkit-background-clip:text;background-clip:text;color:transparent}.welcome p{color:var(--muted);margin:0;font-size:14px}
+.suggestions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:min(620px,100%);margin:0 auto 24px}.suggestion{border:1px solid var(--line);background:#11111b;color:#e8e3f6;border-radius:13px;padding:14px;text-align:left;cursor:pointer;font-size:12px}.suggestion:hover{border-color:#7658bd;background:#19152a}.suggestion span{display:block;color:#a99acb;font-size:17px;margin-bottom:7px}
+.chat{display:none;flex-direction:column;gap:18px;padding:8px 0 22px;flex:1}.msg{display:flex;gap:11px;max-width:85%;align-items:flex-start}.msg.user{align-self:flex-end;flex-direction:row-reverse}.msg .bubble{background:#151522;border:1px solid #29283b;border-radius:15px;padding:13px 16px;font-size:14px;line-height:1.6;color:#e9e5f4}.msg.user .bubble{background:#30234f;border-color:#574184}.mini-avatar{width:29px;height:29px;flex:0 0 29px;border-radius:10px;background:linear-gradient(135deg,#a98aff,#6741cf);display:grid;place-items:center;font-size:13px}
+.composer-wrap{margin-top:auto}.composer{border:1px solid #39334f;background:#12121d;border-radius:17px;padding:10px 12px;box-shadow:0 12px 45px #0005}.composer textarea{width:100%;resize:none;min-height:48px;max-height:130px;background:transparent;border:0;outline:0;color:white;padding:8px;font:14px/1.5 inherit}.composer textarea::placeholder{color:#77738e}.composer-foot{display:flex;justify-content:space-between;align-items:center;padding:3px 3px 0}.hint{color:#77738e;font-size:10px}.send{height:36px;width:38px;border:0;border-radius:11px;background:linear-gradient(135deg,#9c76ff,#7049d4);color:white;font-size:18px;cursor:pointer}.send:disabled{opacity:.45;cursor:not-allowed}.disclaimer{text-align:center;color:#6f6b83;font-size:10px;margin:11px 0 0}
+.pricing{display:none;max-width:760px;margin:0 auto;width:100%}.pricing h2{text-align:center;font-size:30px;margin:5px 0}.pricing>p{text-align:center;color:var(--muted);font-size:13px;margin-bottom:28px}.plans{display:grid;grid-template-columns:1fr 1fr;gap:16px}.plan{background:#12121d;border:1px solid var(--line);border-radius:18px;padding:23px}.plan.featured{border-color:#9469ed;box-shadow:0 0 35px #8657ff1b}.plan h3{margin:0 0 9px}.price{font-size:32px;font-weight:800;margin:15px 0}.price small{font-size:12px;color:var(--muted);font-weight:400}.plan p,.plan li{color:var(--muted);font-size:12px;line-height:1.7}.plan ul{padding-left:18px;min-height:125px}.plan button{width:100%;padding:11px;border-radius:10px;border:1px solid #51466e;background:#211a34;color:white;cursor:pointer}.plan.featured button{background:linear-gradient(90deg,#8d65ef,#bd79ef);border:0;font-weight:700}.badge{font-size:9px;letter-spacing:1px;color:#d4b8ff}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#211b34;border:1px solid #7052bc;padding:11px 16px;border-radius:12px;font-size:12px;display:none;box-shadow:0 8px 35px #0008}
+@media(max-width:720px){.app{grid-template-columns:1fr}.sidebar{display:none}.topbar{padding:0 16px}.content{width:calc(100% - 28px);padding-top:32px}.suggestions{grid-template-columns:1fr}.plans{grid-template-columns:1fr}.plan ul{min-height:0}.msg{max-width:96%}.welcome{margin-top:45px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo" aria-label="Galáxia"></div><div><strong>Gigio's AI</strong><small>INTELLIGENCE, REIMAGINED</small></div></div>
+  <button class="newchat" id="newChat">＋ &nbsp; Nova conversa</button>
+  <div class="section-label">MENU</div>
+  <nav class="nav">
+    <button class="active" id="chatNav">✧ &nbsp; Conversar</button>
+    <button id="plansNav">◇ &nbsp; Planos</button>
+  </nav>
+  <div class="side-bottom">
+    <div class="upgrade"><b>Conheça o plano Fitness</b><p>Estimativas nutricionais por foto e ferramentas para acompanhar refeições.</p><button id="upgradeBtn">Conhecer o Fitness ↗</button></div>
+    <div class="profile"><div class="avatar">GU</div><div><b style="font-size:12px">Visitante</b><small>Plano gratuito</small></div></div>
+  </div>
+</aside>
+<main>
+  <header class="topbar"><div class="model">✦ &nbsp; Gigio's Assistant <span>● ONLINE · DEMO</span></div><div class="top-actions"><select id="languageMode" class="language-select" aria-label="Idioma das respostas"><option value="pt">Português</option><option value="em">Emanolico</option></select><button class="plans-top-button" id="topPlansNav" type="button">Planos</button><span class="pill">Plano Free</span><span class="pill pro">✧ Fitness</span></div></header>
+  <section class="content">
+    <div class="welcome" id="welcome">
+      <div class="orb" aria-label="Galáxia">✧</div>
+      <h1>Olá! Eu sou a <span class="gradient">Gigio's AI.</span></h1>
+      <p>O que vamos descobrir hoje?</p>
+    </div>
+    <div class="chat" id="chat"></div>
+    <div class="suggestions" id="suggestions">
+      <button class="suggestion" data-prompt="Explique inteligência artificial de um jeito simples."><span>✧</span>Explique algo complicado de forma simples</button>
+      <button class="suggestion" data-prompt="Me ajude a criar um plano de estudos."><span>▤</span>Monte um plano de estudos</button>
+      <button class="suggestion" data-prompt="Me dê ideias criativas para um projeto."><span>✎</span>Tenha ideias para um projeto</button>
+      <button class="suggestion" data-prompt="Escreva um exemplo de código HTML para uma página."><span>⌘</span>Ajude com programação</button>
+    </div>
+    <div class="pricing" id="pricing">
+      <div class="badge" style="text-align:center">ESCOLHA SUA EXPERIÊNCIA</div><h2>Um plano para cada objetivo.</h2><p>Converse, aprenda e acompanhe sua alimentação.</p>
+      <div class="plans">
+        <div class="plan"><h3>Gigio's Free</h3><div class="price">R$ 0 <small>/ sempre</small></div><p>Para explorar e conversar com a Gigio's AI.</p><ul><li>Chat com inteligência artificial</li><li>Ajuda nos estudos e textos</li><li>Limite de uso básico</li><li>Recursos essenciais</li></ul><button class="choose">Seu plano atual</button></div>
+        <div class="plan featured"><div class="badge">✦ FOCO EM BEM-ESTAR</div><h3>Gigio's Fitness</h3><div class="price">R$ 2,99 <small>/ mês</small></div><p>Uma visão prática da sua alimentação.</p><ul><li>Estimativa de calorias por foto de alimentos</li><li>Estimativa de proteínas, carboidratos e gorduras</li><li>Registro e histórico de refeições</li><li>Sugestões gerais de alimentação equilibrada</li><li>Ferramentas para acompanhar seus objetivos</li></ul><button id="fitnessButton">Conhecer o Fitness</button></div>
+      </div>
+      <p style="font-size:10px;margin-top:18px">Preço mensal do plano Fitness: R$ 2,99. Esta é uma prévia visual; pagamentos e assinaturas ainda não estão habilitados. Estimativas nutricionais podem variar conforme porção, preparo e ingredientes; não são medidas exatas.</p>
+    </div>
+    <div class="composer-wrap" id="composerWrap">
+      <div class="composer"><textarea id="prompt" rows="1" placeholder="Pergunte qualquer coisa à Gigio's AI..."></textarea><div class="composer-foot"><span class="hint">↵ Enviar mensagem · Demonstração visual</span><button class="send" id="send" aria-label="Enviar">↑</button></div></div>
+      <div class="disclaimer">Prévia demonstrativa: respostas e recursos ainda não estão conectados a uma IA real.</div>
+    </div>
+  </section>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+let started=false;
+// Mapeamento provisório do alfabeto Emanolico.
+// Os glifos ainda são aproximações: precisam ser substituídos pelos desenhos originais para garantir fidelidade.
+const emMap={
+ a:'△', b:'⋈', c:'◔', d:'♧', e:'⊞', f:'◎', g:'♙', h:'ʃ',
+ i:'—', j:'♧', k:'◡', l:'☾', m:'☆', n:'✧', o:'♙', p:'♧',
+ q:'·ↄ', r:'☼', s:'∿', t:'⊙', u:'♆', v:'◉', w:'☁', x:'⨯',
+ y:'⤫', z:'◖◗'
+};
+function toEmanolico(text){
+ return [...text].map(ch=>{
+  const lower=ch.toLocaleLowerCase('pt-BR');
+  const plain=lower.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  return emMap[plain] || ch;
+ }).join('');
+}
+function showToast(msg){$('toast').textContent=msg;$('toast').style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('toast').style.display='none',3000)}
+function switchView(view){
+ const pricing=view==='plans';
+ $('pricing').style.display=pricing?'block':'none';
+ $('welcome').style.display=pricing?'none':(started?'none':'block');
+ $('suggestions').style.display=pricing||started?'none':'grid';
+ $('chat').style.display=pricing||!started?'none':'flex';
+ $('composerWrap').style.display=pricing?'none':'block';
+ $('chatNav').classList.toggle('active',!pricing);$('plansNav').classList.toggle('active',pricing);
+}
+function newChat(){started=false;$('chat').innerHTML='';$('prompt').value='';switchView('chat')}
+function addMessage(text,who){
+ const row=document.createElement('div');row.className='msg '+who;
+ const avatar=document.createElement('div');avatar.className='mini-avatar';avatar.textContent=who==='user'?'GU':'✦';
+ const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;
+ row.append(avatar,bubble);$('chat').append(row);$('chat').scrollTop=$('chat').scrollHeight;
+}
+function answerFor(q){
+ const s=q.toLowerCase();
+ if(s.includes('caloria')||s.includes('kcal')||s.includes('alimento')||s.includes('refeição'))return 'O plano Gigio’s Fitness foi pensado para estimar calorias e macronutrientes a partir de fotos de refeições. Esta prévia ainda não analisa imagens nem calcula valores reais: para isso, será necessário conectar um modelo de IA e um sistema de análise nutricional. Mesmo com essa conexão, os valores serão estimativas, pois dependem da porção e do preparo.';
+ if(s.includes('inteligência artificial')||s.includes('ia '))return 'Inteligência artificial é uma tecnologia que permite que computadores realizem tarefas que normalmente exigem capacidades humanas, como entender linguagem, reconhecer padrões e ajudar a resolver problemas. Esta página é uma demonstração: para responder de verdade, a Gigio’s AI precisará ser conectada a um serviço de IA por uma API segura.';
+ if(s.includes('estudo'))return 'Claro! Uma boa forma de começar é dividir o conteúdo em partes pequenas, estudar um tema por vez, fazer pausas e depois testar o que você aprendeu com exercícios. Me diga a matéria e a data da prova para montarmos um plano mais adequado. (Resposta de demonstração.)';
+ if(s.includes('código')||s.includes('programa')||s.includes('html'))return 'Posso ajudar com programação, explicar erros e criar exemplos de código. Na versão real, a Gigio’s AI poderá trabalhar com diferentes linguagens e ajudar a revisar projetos. Esta resposta é apenas uma simulação da interface.';
+ return 'Boa pergunta! A Gigio’s AI foi pensada para conversar, explicar assuntos, ajudar a estudar, criar textos e apoiar projetos. Esta é uma prévia interativa do site; as respostas aqui são simuladas. Para ter inteligência real, vamos conectar um modelo de IA por API no próximo passo.';
+}
+function send(){
+ const input=$('prompt'),q=input.value.trim();if(!q)return;
+ if(!started){started=true;switchView('chat')}
+ addMessage(q,'user');input.value='';
+ setTimeout(()=>{const answer=answerFor(q);addMessage($('languageMode').value==='em'?toEmanolico(answer):answer,'ai');$('chat').scrollTop=$('chat').scrollHeight},450);
+}
+$('send').addEventListener('click',send);
+$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+$('newChat').addEventListener('click',newChat);
+$('chatNav').addEventListener('click',()=>switchView('chat'));
+$('plansNav').addEventListener('click',()=>switchView('plans'));
+$('topPlansNav').addEventListener('click',()=>switchView('plans'));
+$('upgradeBtn').addEventListener('click',()=>switchView('plans'));
+$('fitnessButton').addEventListener('click',()=>showToast('O plano Fitness custa R$ 2,99 por mês. A contratação ainda não está habilitada nesta prévia.'));
+$('languageMode').addEventListener('change',()=>showToast($('languageMode').value==='em'?'A Gigio’s AI responderá em Emanolico.':'Idioma alterado para português.'));
+document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>{$('prompt').value=b.dataset.prompt;send()}));
+document.querySelector('.choose').addEventListener('click',()=>showToast('Você está visualizando o plano gratuito.'));
+</script>
+</body>
+</html>
