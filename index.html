@@ -155,8 +155,8 @@ async function send(){
   role: 'user',
   content: q
  });
-
- try {
+try {
+  const response = await fetch('/api/chat', {
    method: 'POST',
    headers: {
     'Content-Type': 'application/json'
@@ -166,8 +166,7 @@ async function send(){
     language: $('languageMode').value,
     history: conversationHistory.slice(0, -1)
    })
-  });
-
+   {
   const data = await response.json();
 
   if (!response.ok) {
