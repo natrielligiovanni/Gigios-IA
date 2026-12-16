@@ -102,12 +102,31 @@ function switchView(view){
  $('composerWrap').style.display=pricing?'none':'block';
  $('chatNav').classList.toggle('active',!pricing);$('plansNav').classList.toggle('active',pricing);
 }
-function newChat(){started=false;$('chat').innerHTML='';$('prompt').value='';switchView('chat')}
-function addMessage(text,who){
- const row=document.createElement('div');row.className='msg '+who;
- const avatar=document.createElement('div');avatar.className='mini-avatar';avatar.textContent=who==='user'?'GU':'✦';
- const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;
- row.append(avatar,bubble);$('chat').append(row);$('chat').scrollTop=$('chat').scrollHeight;
+let conversationHistory = [];
+
+function newChat(){
+  started = false;
+  conversationHistory = [];
+  $('chat').innerHTML = '';
+  $('prompt').value = '';
+  switchView('chat');
+}
+
+function addMessage(text, who){
+  const row = document.createElement('div');
+  row.className = 'msg ' + who;
+
+  const avatar = document.createElement('div');
+  avatar.className = 'mini-avatar';
+  avatar.textContent = who === 'user' ? 'GU' : '✦';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.textContent = text;
+
+  row.append(avatar, bubble);
+  $('chat').append(row);
+  $('chat').scrollTop = $('chat').scrollHeight;
 }
 function answerFor(q){
  const s=q.toLowerCase();
