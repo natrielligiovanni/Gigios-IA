@@ -8,11 +8,24 @@ export default async function handler(req, res) {
 
   if (!process.env.GROQ_API_KEY) {
     return res.status(500).json({
-      error: "Chave da API não configurada na Vercel"
+      error: "A chave GROQ_API_KEY não está configurada."
     });
   }
 
   try {
+    const { message, language } = req.body || {};
+
+    if (typeof message !== "string" || !message.trim()) {
+      return res.status(400).json({
+        error: "Envie uma mensagem válida."
+      });
+    }
+
+    const languageInstruction =
+      language === "em"
+        ? "Responda em Emanolico, conforme o idioma solicitado pelo usuário."
+        : "Responda em português brasileiro.";
+
     const response = await fetch(
       "https://api.groq.com/openai/v1/chat/completions",
       {
@@ -22,22 +35,49 @@ export default async function handler(req, res) {
           Authorization: `Bearer ${process.env.GROQ_API_KEY}`
         },
         body: JSON.stringify({
-          model: "llama-3.3-70b-versatile",
-          messages: req.body.messages,
-          temperature: 0.7
+          model: "openai/gpt-oss-20b",
+          messages: [
+            {
+              role: "system",
+              content:
+                "Você é a Gigio's AI, uma assistente útil, educada e clara. " +
+                languageInstruction
+            },
+            {
+              role: "user",
+              content: message.trim()
+            }
+          ],
+          max_completion_tokens: 1024
         })
       }
     );
 
     const data = await response.json();
 
-    return res.status(response.status).json(data);
+    if (!response.ok) {
+      console.error("Erro Groq:", data);
+
+      return res.status(response.status).json({
+        error: data.error?.message || "Erro na comunicação com a Groq."
+      });
+    }
+
+    const reply = data.choices?.[0]?.message?.content;
+
+    if (!reply) {
+      return res.status(500).json({
+        error: "A Groq não retornou uma resposta."
+      });
+    }
+
+    return res.status(200).json({ reply });
 
   } catch (error) {
-    console.error("Erro na API Groq:", error);
+    console.error("Erro na API:", error);
 
     return res.status(500).json({
-      error: "Erro ao conectar à IA"
+      error: "Erro interno ao conectar à IA."
     });
   }
 }
