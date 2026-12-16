@@ -136,12 +136,68 @@ function answerFor(q){
  if(s.includes('código')||s.includes('programa')||s.includes('html'))return 'Posso ajudar com programação, explicar erros e criar exemplos de código. Na versão real, a Gigio’s AI poderá trabalhar com diferentes linguagens e ajudar a revisar projetos. Esta resposta é apenas uma simulação da interface.';
  return 'Boa pergunta! A Gigio’s AI foi pensada para conversar, explicar assuntos, ajudar a estudar, criar textos e apoiar projetos. Esta é uma prévia interativa do site; as respostas aqui são simuladas. Para ter inteligência real, vamos conectar um modelo de IA por API no próximo passo.';
 }
+
 async function send(){
- const input=$('prompt'),q=input.value.trim();if(!q)return;
- if(!started){started=true;switchView('chat')}
- addMessage(q,'user');input.value='';
- $('send').disabled=true;
- try{
+ const input = $('prompt');
+ const q = input.value.trim();
+ if (!q) return;
+
+ if (!started) {
+  started = true;
+  switchView('chat');
+ }
+
+ addMessage(q, 'user');
+ input.value = '';
+ $('send').disabled = true;
+
+ conversationHistory.push({
+  role: 'user',
+  content: q
+ });
+
+ try {
+  const response = await fetch('/api/chat', {
+   method: 'POST',
+   headers: {
+    'Content-Type': 'application/json'
+   },
+   body: JSON.stringify({
+    message: q,
+    language: $('languageMode').value,
+    history: conversationHistory.slice(0, -1)
+   })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+   throw new Error(data.error || 'Não foi possível obter uma resposta.');
+  }
+
+  const reply = data.reply || 'Não recebi uma resposta. Tente novamente.';
+
+  addMessage(reply, 'ai');
+
+  conversationHistory.push({
+   role: 'assistant',
+   content: reply
+  });
+
+ } catch(error) {
+  conversationHistory.pop();
+
+  addMessage(
+   'Não consegui conectar à IA agora. (' + error.message + ')',
+   'ai'
+  );
+
+ } finally {
+  $('send').disabled = false;
+  $('chat').scrollTop = $('chat').scrollHeight;
+ }
+}
+
   const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,language:$('languageMode').value})});
   const data=await response.json();
   if(!response.ok) throw new Error(data.error||'Não foi possível obter uma resposta.');
