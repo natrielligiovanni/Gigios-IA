@@ -1,6 +1,15 @@
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
-    return res.status(405).json({ error: "Método não permitido" });
+    return res.status(405).json({
+      error: "Método não permitido"
+    });
+  }
+
+  if (!process.env.GROQ_API_KEY) {
+    return res.status(500).json({
+      error: "Chave da API não configurada na Vercel"
+    });
   }
 
   try {
@@ -21,8 +30,14 @@ export default async function handler(req, res) {
     );
 
     const data = await response.json();
+
     return res.status(response.status).json(data);
+
   } catch (error) {
-    return res.status(500).json({ error: "Erro ao conectar à IA" });
+    console.error("Erro na API Groq:", error);
+
+    return res.status(500).json({
+      error: "Erro ao conectar à IA"
+    });
   }
 }
