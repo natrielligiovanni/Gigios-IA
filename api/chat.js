@@ -21,7 +21,7 @@ export default async function handler(req, res) {
       });
     }
 
-    // Valida o histórico da conversa
+    // Histórico das conversas
     const safeHistory = Array.isArray(history)
       ? history
           .filter(item =>
@@ -36,28 +36,17 @@ export default async function handler(req, res) {
           }))
       : [];
 
-    // Valida a imagem, caso exista
+    // Verificação da imagem
     let validImage = null;
 
     if (image) {
-      if (typeof image !== "string") {
+      if (
+        typeof image !== "string" ||
+        image.length > 3500000 ||
+        !/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image)
+      ) {
         return res.status(400).json({
-          error: "Formato de imagem inválido."
-        });
-      }
-
-      if (image.length > 3500000) {
-        return res.status(413).json({
-          error: "A imagem é muito grande. Envie uma imagem menor."
-        });
-      }
-
-      const imagePattern =
-        /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/;
-
-      if (!imagePattern.test(image)) {
-        return res.status(400).json({
-          error: "Formato não suportado. Use JPG, PNG ou WEBP."
+          error: "Imagem inválida ou muito grande. Use JPG, PNG ou WEBP."
         });
       }
 
@@ -69,7 +58,7 @@ export default async function handler(req, res) {
         ? "Responda em Emanolico."
         : "Responda em português brasileiro.";
 
-    // Monta a mensagem atual
+    // Conteúdo da mensagem
     const currentContent = [
       {
         type: "text",
@@ -77,7 +66,6 @@ export default async function handler(req, res) {
       }
     ];
 
-    // Adiciona a imagem quando houver uma
     if (validImage) {
       currentContent.push({
         type: "image_url",
@@ -87,6 +75,7 @@ export default async function handler(req, res) {
       });
     }
 
+    // Comunicação com a Groq
     const response = await fetch(
       "https://api.groq.com/openai/v1/chat/completions",
       {
@@ -103,11 +92,10 @@ export default async function handler(req, res) {
               content:
                 "Você é a Gigio's AI, uma assistente inteligente, " +
                 "educada e prestativa. " +
-                "Você consegue analisar imagens, fotografias, " +
-                "textos, objetos e exercícios enviados pelo usuário. " +
-                "Use o histórico para compreender o contexto. " +
-                "Se não conseguir identificar algo na imagem, " +
-                "seja honesta e não invente informações. " +
+                "Analise imagens, fotografias, textos e exercícios " +
+                "enviados pelo usuário. " +
+                "Utilize o histórico para compreender a conversa. " +
+                "Nunca invente informações sobre imagens. " +
                 languageInstruction
             },
             ...safeHistory,
@@ -127,8 +115,7 @@ export default async function handler(req, res) {
       console.error("Erro Groq:", data);
 
       return res.status(response.status).json({
-        error:
-          data.error?.message ||
+        error: data.error?.message ||
           "Erro na comunicação com a Groq."
       });
     }
