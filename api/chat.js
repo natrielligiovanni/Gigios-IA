@@ -23,16 +23,16 @@ export default async function handler(req, res) {
 
     const languageInstruction =
       language === "em"
-        ? "Responda em Emanolico, conforme o idioma solicitado pelo usuário."
+        ? "Responda em Emanolico, conforme solicitado."
         : "Responda em português brasileiro.";
 
     const response = await fetch(
-      "https://api.groq.com/openai/v1/chat/completions"
+      "https://api.groq.com/openai/v1/chat/completions",
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${process.env.GROQ_API_KEY}`
+          "Authorization": `Bearer ${process.env.GROQ_API_KEY}`
         },
         body: JSON.stringify({
           model: "openai/gpt-oss-20b",
