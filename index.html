@@ -196,16 +196,6 @@ async function send(){
   $('send').disabled = false;
   $('chat').scrollTop = $('chat').scrollHeight;
  }
-}
-
-  const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,language:$('languageMode').value})});
-  const data=await response.json();
-  if(!response.ok) throw new Error(data.error||'Não foi possível obter uma resposta.');
-  addMessage(data.reply||'Não recebi uma resposta. Tente novamente.','ai');
- }catch(error){
-  addMessage('Não consegui conectar à IA agora. Confira se a API está configurada na Vercel e tente novamente. ('+error.message+')','ai');
- }finally{$('send').disabled=false;$('chat').scrollTop=$('chat').scrollHeight}
-}
 $('send').addEventListener('click',send);
 $('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
 $('newChat').addEventListener('click',newChat);
