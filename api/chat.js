@@ -76,7 +76,7 @@ export default async function handler(req, res) {
     }
 
     // Comunicação com a Groq
-    const response = await fetch(
+    const response = await fetch
       "https://api.groq.com/openai/v1/chat/completions",
       {
         method: "POST",
