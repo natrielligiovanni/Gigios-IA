@@ -27,7 +27,7 @@ export default async function handler(req, res) {
         : "Responda em português brasileiro.";
 
     const response = await fetch(
-      "https://api.groq.com/openai/v1/chat/completions",
+      "https://api.groq.com/openai/v1/chat/completions"
       {
         method: "POST",
         headers: {
