@@ -13,7 +13,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { message, language } = req.body || {};
+    const { message, language, history } = req.body || {};
 
     if (typeof message !== "string" || !message.trim()) {
       return res.status(400).json({
@@ -21,9 +21,23 @@ export default async function handler(req, res) {
       });
     }
 
+    const safeHistory = Array.isArray(history)
+      ? history
+          .filter(item =>
+            item &&
+            ["user", "assistant"].includes(item.role) &&
+            typeof item.content === "string"
+          )
+          .slice(-20)
+          .map(item => ({
+            role: item.role,
+            content: item.content.slice(0, 10000)
+          }))
+      : [];
+
     const languageInstruction =
       language === "em"
-        ? "Responda em Emanolico, conforme solicitado."
+        ? "Responda em Emanolico."
         : "Responda em português brasileiro.";
 
     const response = await fetch(
@@ -40,9 +54,11 @@ export default async function handler(req, res) {
             {
               role: "system",
               content:
-                "Você é a Gigio's AI, uma assistente útil, educada e clara. " +
+                "Você é a Gigio's AI, uma assistente útil, fala fazendo um resumo completo, educada e clara. " +
+                "Utilize o histórico para compreender o contexto da conversa. " +
                 languageInstruction
             },
+            ...safeHistory,
             {
               role: "user",
               content: message.trim()
@@ -57,7 +73,6 @@ export default async function handler(req, res) {
 
     if (!response.ok) {
       console.error("Erro Groq:", data);
-
       return res.status(response.status).json({
         error: data.error?.message || "Erro na comunicação com a Groq."
       });
